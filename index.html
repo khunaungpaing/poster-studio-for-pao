@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#090a0d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg?v=10" />
   <link rel="apple-touch-icon" href="./icon.svg?v=10" />
-  <link rel="stylesheet" href="./css/styles.css?v=11" />
+  <link rel="stylesheet" href="./css/styles.css?v=13" />
 </head>
 <body>
   <div class="app-shell">
@@ -84,10 +84,6 @@
     </div>
 
     <div class="story-overlay-center">
-            <div class="vertical-slider-wrap" title="Text Size">
-        <input type="range" id="overlaySizeRange" min="24" max="140" value="62" />
-      </div>
-
       <div class="story-textarea-wrap">
         <textarea id="overlayTextInput" rows="3" placeholder="တဲမ်းလိတ်ပအိုႏ..."></textarea>
       </div>
@@ -95,6 +91,12 @@
 
     <div class="story-overlay-bottom">
       <div class="pao-keybar" id="paoKeyBar" aria-label="Pa-O quick keys"></div>
+
+      <div class="size-slider-row" title="Text Size">
+        <span class="size-a small">A</span>
+        <input type="range" id="overlaySizeRange" min="24" max="140" value="62" />
+        <span class="size-a large">A</span>
+      </div>
 
             <div class="stroke-bar hidden" id="strokeBar">
         <div class="stroke-target-group" id="strokeTargetGroup">
@@ -110,6 +112,6 @@
 
   <div class="toast hidden" id="toast"></div>
 
-  <script type="module" src="./js/app.js?v=11"></script>
+  <script type="module" src="./js/app.js?v=13"></script>
 </body>
 </html>

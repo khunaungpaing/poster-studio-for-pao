@@ -1,4 +1,4 @@
-const CACHE_NAME = 'poster-studio-v11';
+const CACHE_NAME = 'poster-studio-v13';
 const ASSETS = [
   './',
   './index.html',

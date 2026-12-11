@@ -423,6 +423,8 @@ function updateOverlayPreview() {
   }
 
   overlaySizeRange.value = editingLayer.fontSize;
+  const sizePct = Math.max(0, Math.min(100, ((editingLayer.fontSize - 24) / (140 - 24)) * 100));
+  overlaySizeRange.style.setProperty('--pct', `${sizePct.toFixed(1)}%`);
 
   storyFontPills.querySelectorAll('.story-font-pill').forEach((pill) => {
     pill.classList.toggle('active', pill.dataset.fontId === editingLayer.fontId);
@@ -432,6 +434,18 @@ function updateOverlayPreview() {
   overlayColorSwatches.querySelectorAll('.color-dot').forEach((dot) => {
     dot.classList.toggle('active', dot.dataset.color === targetColor);
   });
+}
+
+function syncOverlayViewport() {
+  if (storyOverlay.classList.contains('hidden')) return;
+  if (window.visualViewport) {
+    const vv = window.visualViewport;
+    storyOverlay.style.height = `${vv.height}px`;
+    storyOverlay.style.top = `${vv.offsetTop}px`;
+  } else {
+    storyOverlay.style.height = '100dvh';
+    storyOverlay.style.top = '0px';
+  }
 }
 
 function openStoryTextEditor(layer = null) {
@@ -447,11 +461,13 @@ function openStoryTextEditor(layer = null) {
   overlayTextInput.value = editingLayer.text;
   updateOverlayPreview();
   storyOverlay.classList.remove('hidden');
+  syncOverlayViewport();
 
   requestAnimationFrame(() => {
     overlayTextInput.focus();
     const len = overlayTextInput.value.length;
     overlayTextInput.setSelectionRange(len, len);
+    syncOverlayViewport();
   });
 }
 
@@ -516,6 +532,10 @@ function buildOverlayControls() {
     btn.textContent = char;
     btn.setAttribute('aria-label', `Insert ${char}`);
     btn.addEventListener('mousedown', (e) => e.preventDefault());
+    btn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      btn.click();
+    }, { passive: false });
     btn.addEventListener('click', () => {
       const val = overlayTextInput.value;
       const start = overlayTextInput.selectionStart ?? val.length;
@@ -550,6 +570,10 @@ function buildOverlayControls() {
 
   document.querySelectorAll('#strokeTargetGroup .stroke-mini-pill').forEach((btn) => {
     btn.addEventListener('mousedown', (e) => e.preventDefault());
+    btn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      btn.click();
+    }, { passive: false });
     btn.addEventListener('click', () => {
       activeColorTarget = btn.dataset.colorTarget;
       updateOverlayPreview();
@@ -859,6 +883,10 @@ function bindEvents() {
       saveBtn.disabled = false;
     }
   });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncOverlayViewport);
+    window.visualViewport.addEventListener('scroll', syncOverlayViewport);
+  }
 }
 
 function init() {
