@@ -1,0 +1,18 @@
+{
+  "name": "Poster Studio - FB Post Maker",
+  "short_name": "Poster Studio",
+  "description": "Create Facebook post pictures with gradients, solids, patterns, images, and custom fonts.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d2547",
+  "theme_color": "#090a0d",
+  "icons": [
+    {
+      "src": "./icon.svg?v=10",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

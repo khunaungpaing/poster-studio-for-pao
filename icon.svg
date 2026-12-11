@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="squircle">
+      <rect width="512" height="512" rx="116" />
+    </clipPath>
+    <linearGradient id="navyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d2547" />
+      <stop offset="100%" stop-color="#133566" />
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b4e34" />
+      <stop offset="100%" stop-color="#073a26" />
+    </linearGradient>
+    <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c4242b" />
+      <stop offset="100%" stop-color="#9e1a20" />
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#05080e" flood-opacity="0.38" />
+    </filter>
+  </defs>
+
+  <g clip-path="url(#squircle)">
+        <rect width="512" height="512" fill="url(#navyGrad)" />
+
+        <polygon points="0,412 512,100 512,512 0,512" fill="url(#greenGrad)" />
+
+        <polygon points="0,378 512,66 512,134 0,446" fill="url(#redGrad)" />
+
+        <rect width="512" height="512" fill="rgba(7, 10, 16, 0.18)" />
+
+        <g filter="url(#softShadow)">
+      <path
+        d="M178 136h92c54 0 92 34 92 84s-38 84-92 84h-42v72c0 12-9 20-21 20h-10c-12 0-19-8-19-20V156c0-12 8-20 20-20zm48 44v80h40c28 0 46-16 46-40s-18-40-46-40h-40z"
+        fill="#f8f6f1"
+      />
+            <path
+        d="M106 92 L112.6 110.9 L132.6 111.3 L116.7 123.5 L122.5 142.7 L106 131.2 L89.5 142.7 L95.3 123.5 L79.4 111.3 L99.4 110.9 Z"
+        fill="#f8f6f1"
+        opacity="0.95"
+      />
+    </g>
+
+        <rect
+      x="4"
+      y="4"
+      width="504"
+      height="504"
+      rx="112"
+      fill="none"
+      stroke="rgba(255,255,255,0.12)"
+      stroke-width="4"
+    />
+  </g>
+</svg>
