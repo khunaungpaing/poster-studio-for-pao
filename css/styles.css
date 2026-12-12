@@ -677,9 +677,10 @@ textarea {
 
 .pao-keybar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .pao-keybar-label {
@@ -689,9 +690,9 @@ textarea {
 }
 
 .pao-key-btn {
-  min-width: 44px;
-  height: 36px;
-  padding: 0 10px;
+  min-width: 36px;
+  height: 34px;
+  padding: 0 8px;
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(255, 255, 255, 0.12);

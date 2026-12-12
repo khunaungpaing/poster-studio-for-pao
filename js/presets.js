@@ -5,7 +5,11 @@ export const ASPECT_RATIOS = [
   { id: '16:9', label: '16:9', name: 'Wide', width: 1200, height: 675 }
 ];
 
-export const PAO_KEYS = ['ှ', 'ၞ', 'ႏ', 'ႋ'];
+export const PAO_KEYS = [
+  'ှ', 'ၞ', 'ႏ', 'ႋ',
+  '\u{116D0}', '\u{116D1}', '\u{116D2}', '\u{116D3}', '\u{116D4}',
+  '\u{116D5}', '\u{116D6}', '\u{116D7}', '\u{116D8}', '\u{116D9}'
+];
 
 export const PAO_FONT_FAMILY = '"KhamThaton", "Noto Sans Myanmar", sans-serif';
 

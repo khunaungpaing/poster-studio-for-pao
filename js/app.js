@@ -10,7 +10,7 @@ import {
   TEXT_COLOR_SWATCHES,
   STROKE_THICKNESS,
   QUICK_TEMPLATES
-} from './presets.js?v=6';
+} from './presets.js?v=7';
 import { renderPoster } from './renderer.js?v=6';
 
 const canvas = document.getElementById('posterCanvas');
