@@ -68,6 +68,12 @@ export const STROKE_THICKNESS = [
   { id: 'bold', label: 'Bold', width: 28, previewPx: 3.5 }
 ];
 
+export const SHADOW_PRESETS = [
+  { id: 'soft', label: 'Soft', blur: 18, offsetX: 0, offsetY: 6, opacity: 0.55 },
+  { id: 'hard', label: 'Hard', blur: 0, offsetX: 7, offsetY: 7, opacity: 0.85 },
+  { id: 'glow', label: 'Glow', blur: 28, offsetX: 0, offsetY: 0, opacity: 0.95 }
+];
+
 export const QUICK_TEMPLATES = [
   {
     id: 'sunset-quote',
@@ -312,6 +318,37 @@ export const QUICK_TEMPLATES = [
         strokeStyle: 'bold',
         strokeColor: '#be185d',
         strokeWidth: 20
+      }
+    ]
+  },
+  {
+    id: 'neon-glow',
+    name: 'Glow',
+    ratio: '1:1',
+    background: {
+      mode: 'gradient',
+      gradient: { type: 'radial', angle: 0, start: '#1e1b4b', end: '#090a0d' }
+    },
+    layers: [
+      {
+        text: 'မှူးနီႋဟာ်\nမင်္ဂလာႏဒျာႏဩ',
+        x: 0.5,
+        y: 0.5,
+        fontSize: 76,
+        fontId: 'pao-bold',
+        fontFamily: PAO_FONT_FAMILY,
+        color: '#ffffff',
+        align: 'center',
+        bold: true,
+        lineHeight: 1.5,
+        shadow: true,
+        shadowStyle: 'glow',
+        shadowColor: '#ec4899',
+        shadowBlur: 30,
+        shadowOffsetX: 0,
+        shadowOffsetY: 0,
+        shadowOpacity: 0.95,
+        boxStyle: 'none'
       }
     ]
   }

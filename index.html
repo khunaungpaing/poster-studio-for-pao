@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg?v=10" />
   <link rel="apple-touch-icon" href="./icon.svg?v=10" />
-  <link rel="stylesheet" href="./css/styles.css?v=14" />
+  <link rel="stylesheet" href="./css/styles.css?v=15" />
 </head>
 <body>
   <div class="app-shell">
@@ -76,6 +76,7 @@
         </button>
         <button class="overlay-pill-btn" id="overlayBoxBtn" type="button" title="Text Background Box">Box</button>
         <button class="overlay-pill-btn" id="overlayStrokeBtn" type="button" title="Text Outline">Outline</button>
+        <button class="overlay-pill-btn" id="overlayShadowBtn" type="button" title="Text Shadow">Shadow</button>
       </div>
 
       <div class="story-font-pills" id="storyFontPills"></div>
@@ -85,7 +86,7 @@
 
     <div class="story-overlay-center">
       <div class="story-textarea-wrap">
-        <textarea id="overlayTextInput" rows="3" placeholder="တဲမ်းလိတ်ပအိုႏ..."></textarea>
+        <textarea id="overlayTextInput" rows="3" placeholder="တဲမ်းလိက်ပအိုႏ..."></textarea>
       </div>
     </div>
 
@@ -106,12 +107,20 @@
         <div class="stroke-size-group" id="strokeSizeGroup"></div>
       </div>
 
+      <div class="stroke-bar hidden" id="shadowBar">
+        <div class="stroke-target-group" id="shadowTargetGroup">
+          <button class="stroke-mini-pill active" data-shadow-target="fill" type="button">Text</button>
+          <button class="stroke-mini-pill" data-shadow-target="shadow" type="button">Shadow</button>
+        </div>
+        <div class="stroke-size-group" id="shadowStyleGroup"></div>
+      </div>
+
       <div class="swatch-row" id="overlayColorSwatches"></div>
     </div>
   </div>
 
   <div class="toast hidden" id="toast"></div>
 
-  <script type="module" src="./js/app.js?v=14"></script>
+  <script type="module" src="./js/app.js?v=16"></script>
 </body>
 </html>

@@ -419,7 +419,7 @@ textarea {
 .overlay-tools-left {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-shrink: 0;
 }
 
@@ -444,14 +444,14 @@ textarea {
 }
 
 .overlay-pill-btn {
-  height: 34px;
-  padding: 0 11px;
+  height: 32px;
+  padding: 0 9px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.25);
   background: rgba(255, 255, 255, 0.1);
   color: var(--white);
   font-weight: 700;
-  font-size: 0.74rem;
+  font-size: 0.7rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;

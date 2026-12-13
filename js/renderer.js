@@ -391,10 +391,14 @@ export function renderPoster(canvas, state, options = {}) {
 
     ctx.save();
     if (layer.shadow) {
-      ctx.shadowColor = layer.shadowColor || 'rgba(0,0,0,0.4)';
-      ctx.shadowBlur = Number(layer.shadowBlur) || 12;
-      ctx.shadowOffsetX = 0;
-      ctx.shadowOffsetY = 4;
+      const rawShadowColor = layer.shadowColor || '#000000';
+      const resolvedShadow = rawShadowColor.startsWith('#')
+        ? hexToRgba(rawShadowColor, layer.shadowOpacity ?? 0.55)
+        : rawShadowColor;
+      ctx.shadowColor = resolvedShadow;
+      ctx.shadowBlur = layer.shadowBlur !== undefined ? Number(layer.shadowBlur) : 14;
+      ctx.shadowOffsetX = layer.shadowOffsetX !== undefined ? Number(layer.shadowOffsetX) : 0;
+      ctx.shadowOffsetY = layer.shadowOffsetY !== undefined ? Number(layer.shadowOffsetY) : 5;
     }
 
     const startY = anchorY - ((lines.length - 1) * lineHeightPx) / 2;
@@ -427,12 +431,21 @@ export function renderPoster(canvas, state, options = {}) {
       sctx.globalCompositeOperation = 'source-over';
 
       ctx.drawImage(scratch, 0, 0);
+      if (layer.shadow && layer.shadowStyle === 'glow') {
+        ctx.drawImage(scratch, 0, 0);
+      }
     } else if (layer.color !== 'transparent') {
       ctx.fillStyle = layer.color || '#ffffff';
       lines.forEach((line, idx) => {
         const ly = startY + idx * lineHeightPx;
         drawTextWithSpacing(ctx, line, anchorX, ly, letterSpacing);
       });
+      if (layer.shadow && layer.shadowStyle === 'glow') {
+        lines.forEach((line, idx) => {
+          const ly = startY + idx * lineHeightPx;
+          drawTextWithSpacing(ctx, line, anchorX, ly, letterSpacing);
+        });
+      }
     }
     ctx.restore();
 

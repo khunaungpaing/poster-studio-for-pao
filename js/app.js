@@ -9,9 +9,10 @@ import {
   PHOTO_MOODS,
   TEXT_COLOR_SWATCHES,
   STROKE_THICKNESS,
+  SHADOW_PRESETS,
   QUICK_TEMPLATES
-} from './presets.js?v=7';
-import { renderPoster } from './renderer.js?v=6';
+} from './presets.js?v=15';
+import { renderPoster } from './renderer.js?v=15';
 
 const canvas = document.getElementById('posterCanvas');
 const canvasStage = document.getElementById('canvasStage');
@@ -25,10 +26,13 @@ const overlaySizeRange = document.getElementById('overlaySizeRange');
 const overlayAlignBtn = document.getElementById('overlayAlignBtn');
 const overlayBoxBtn = document.getElementById('overlayBoxBtn');
 const overlayStrokeBtn = document.getElementById('overlayStrokeBtn');
+const overlayShadowBtn = document.getElementById('overlayShadowBtn');
 const storyFontPills = document.getElementById('storyFontPills');
 const overlayColorSwatches = document.getElementById('overlayColorSwatches');
 const strokeBar = document.getElementById('strokeBar');
 const strokeSizeGroup = document.getElementById('strokeSizeGroup');
+const shadowBar = document.getElementById('shadowBar');
+const shadowStyleGroup = document.getElementById('shadowStyleGroup');
 
 let loadedBgImage = null;
 let layerBounds = [];
@@ -37,6 +41,7 @@ let activeCategory = 'templates';
 let activePhotoMood = 'dim';
 let activeTemplateId = 'sunset-quote';
 let activeColorTarget = 'fill';
+let activeToolBar = null;
 let exportUrl = null;
 let snapGuides = { x: false, y: false };
 let editingLayer = null;
@@ -59,8 +64,12 @@ function createDefaultLayer(overrides = {}) {
     lineHeight: 1.45,
     letterSpacing: 0,
     shadow: true,
-    shadowColor: 'rgba(0,0,0,0.35)',
+    shadowStyle: 'soft',
+    shadowColor: '#000000',
+    shadowOpacity: 0.45,
     shadowBlur: 14,
+    shadowOffsetX: 0,
+    shadowOffsetY: 5,
     strokeEnabled: false,
     strokeStyle: 'none',
     strokeColor: '#111827',
@@ -318,7 +327,42 @@ function getContrastStrokeColor(textColor) {
   return textColor === '#111827' ? '#ffffff' : '#111827';
 }
 
-function buildStrokeTextShadow(color, radiusPx) {
+function toRgbaString(color, opacity = 0.6) {
+  if (!color || !color.startsWith('#')) return color || `rgba(0,0,0,${opacity})`;
+  const clean = color.replace('#', '');
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+}
+
+function applyShadowPreset(layer, presetId) {
+  const preset = SHADOW_PRESETS.find((p) => p.id === presetId) || SHADOW_PRESETS[0];
+  layer.shadow = true;
+  layer.shadowStyle = preset.id;
+  layer.shadowBlur = preset.blur;
+  layer.shadowOffsetX = preset.offsetX;
+  layer.shadowOffsetY = preset.offsetY;
+  layer.shadowOpacity = preset.opacity;
+  if (!layer.shadowColor || !layer.shadowColor.startsWith('#')) {
+    layer.shadowColor = preset.id === 'glow' ? '#ec4899' : '#111827';
+  }
+}
+
+function buildDropShadowCss(layer) {
+  if (!layer.shadow) return '';
+  const color = toRgbaString(layer.shadowColor || '#111827', layer.shadowOpacity ?? 0.55);
+  const style = layer.shadowStyle || 'soft';
+  if (style === 'hard') {
+    return '4px 4px 0 ' + color;
+  }
+  if (style === 'glow') {
+    return `0 0 10px ${color}, 0 0 22px ${color}`;
+  }
+  return '0 3px 12px ' + color;
+}
+
+function buildStrokeTextShadow(color, radiusPx, extraShadow) {
   const shadows = [];
   const steps = 12;
   for (let i = 0; i < steps; i++) {
@@ -327,7 +371,7 @@ function buildStrokeTextShadow(color, radiusPx) {
     const dy = (Math.sin(angle) * radiusPx).toFixed(2);
     shadows.push(`${dx}px ${dy}px 0 ${color}`);
   }
-  shadows.push('0 3px 12px rgba(0,0,0,0.55)');
+  if (extraShadow) shadows.push(extraShadow);
   return shadows.join(', ');
 }
 
@@ -379,19 +423,22 @@ function updateOverlayPreview() {
     STROKE_THICKNESS.find((t) => t.id === editingLayer.strokeStyle) ||
     STROKE_THICKNESS[1];
 
+  const hasShadow = Boolean(editingLayer.shadow);
+  const dropShadowCss = buildDropShadowCss(editingLayer);
+
   if (editingLayer.color === 'transparent' && hasStroke) {
     overlayTextInput.style.color = 'transparent';
     overlayTextInput.style.webkitTextStroke = `${Math.max(1.5, thicknessObj.previewPx * 0.75)}px ${strokeColor}`;
-    overlayTextInput.style.textShadow = 'none';
+    overlayTextInput.style.textShadow = dropShadowCss || 'none';
   } else {
     overlayTextInput.style.color = editingLayer.color === 'transparent' ? '#ffffff' : editingLayer.color;
     overlayTextInput.style.webkitTextStroke = '0px transparent';
     if (hasStroke) {
-      overlayTextInput.style.textShadow = buildStrokeTextShadow(strokeColor, thicknessObj.previewPx);
-    } else if (editingLayer.bgEnabled) {
-      overlayTextInput.style.textShadow = 'none';
+      overlayTextInput.style.textShadow = buildStrokeTextShadow(strokeColor, thicknessObj.previewPx, dropShadowCss);
+    } else if (hasShadow) {
+      overlayTextInput.style.textShadow = dropShadowCss;
     } else {
-      overlayTextInput.style.textShadow = '0 2px 12px rgba(0,0,0,0.65)';
+      overlayTextInput.style.textShadow = 'none';
     }
   }
 
@@ -400,9 +447,15 @@ function updateOverlayPreview() {
   else if (editingLayer.boxStyle === 'soft') overlayBoxBtn.classList.add('box-soft');
 
   overlayStrokeBtn.classList.toggle('active', hasStroke);
-  strokeBar.classList.toggle('hidden', !hasStroke);
+  overlayShadowBtn.classList.toggle('active', hasShadow);
 
-  if (!hasStroke) {
+  if (activeToolBar === 'stroke' && !hasStroke) activeToolBar = null;
+  if (activeToolBar === 'shadow' && !hasShadow) activeToolBar = null;
+
+  strokeBar.classList.toggle('hidden', !(hasStroke && activeToolBar === 'stroke'));
+  shadowBar.classList.toggle('hidden', !(hasShadow && activeToolBar === 'shadow'));
+
+  if (!activeToolBar) {
     activeColorTarget = 'fill';
   }
 
@@ -410,11 +463,20 @@ function updateOverlayPreview() {
     btn.classList.toggle('active', btn.dataset.colorTarget === activeColorTarget);
   });
 
+  document.querySelectorAll('#shadowTargetGroup .stroke-mini-pill').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.shadowTarget === activeColorTarget);
+  });
+
   const activeThickness =
     editingLayer.strokeStyle ||
     ((editingLayer.strokeWidth || 0) >= 18 ? 'bold' : (editingLayer.strokeWidth || 0) <= 10 ? 'thin' : 'medium');
   strokeSizeGroup.querySelectorAll('.stroke-mini-pill').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.strokeSize === activeThickness);
+  });
+
+  const activeShadowStyle = editingLayer.shadowStyle || 'soft';
+  shadowStyleGroup.querySelectorAll('.stroke-mini-pill').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.shadowStyle === activeShadowStyle);
   });
 
   const hollowDot = overlayColorSwatches.querySelector('.hollow-dot');
@@ -430,7 +492,10 @@ function updateOverlayPreview() {
     pill.classList.toggle('active', pill.dataset.fontId === editingLayer.fontId);
   });
 
-  const targetColor = activeColorTarget === 'stroke' ? strokeColor : editingLayer.color;
+  let targetColor = editingLayer.color;
+  if (activeColorTarget === 'stroke') targetColor = strokeColor;
+  else if (activeColorTarget === 'shadow') targetColor = editingLayer.shadowColor || '#111827';
+
   overlayColorSwatches.querySelectorAll('.color-dot').forEach((dot) => {
     dot.classList.toggle('active', dot.dataset.color === targetColor);
   });
@@ -448,6 +513,21 @@ function syncOverlayViewport() {
   }
 }
 
+function normalizePaoText(text) {
+  return (text || '').replace(/\u22EE/g, '\u108F');
+}
+
+function syncOverlayInputNormalization() {
+  const val = overlayTextInput.value;
+  if (!val.includes('\u22EE')) return;
+  const start = overlayTextInput.selectionStart;
+  const end = overlayTextInput.selectionEnd;
+  overlayTextInput.value = normalizePaoText(val);
+  if (start !== null && end !== null) {
+    overlayTextInput.setSelectionRange(start, end);
+  }
+}
+
 function openStoryTextEditor(layer = null) {
   if (layer) {
     editingIsNew = false;
@@ -457,8 +537,9 @@ function openStoryTextEditor(layer = null) {
     editingLayer = createDefaultLayer({ y: 0.5 });
   }
   activeColorTarget = 'fill';
+  activeToolBar = null;
 
-  overlayTextInput.value = editingLayer.text;
+  overlayTextInput.value = normalizePaoText(editingLayer.text);
   updateOverlayPreview();
   storyOverlay.classList.remove('hidden');
   syncOverlayViewport();
@@ -473,6 +554,7 @@ function openStoryTextEditor(layer = null) {
 
 function closeStoryTextEditor() {
   if (!editingLayer) return;
+  overlayTextInput.value = normalizePaoText(overlayTextInput.value);
   const trimmed = overlayTextInput.value.trim();
 
   pushUndo();
@@ -580,6 +662,38 @@ function buildOverlayControls() {
     });
   });
 
+  shadowStyleGroup.innerHTML = '';
+  SHADOW_PRESETS.forEach((p) => {
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = 'stroke-mini-pill';
+    pill.dataset.shadowStyle = p.id;
+    pill.textContent = p.label;
+    pill.addEventListener('mousedown', (e) => e.preventDefault());
+    pill.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      pill.click();
+    }, { passive: false });
+    pill.addEventListener('click', () => {
+      if (!editingLayer) return;
+      applyShadowPreset(editingLayer, p.id);
+      updateOverlayPreview();
+    });
+    shadowStyleGroup.appendChild(pill);
+  });
+
+  document.querySelectorAll('#shadowTargetGroup .stroke-mini-pill').forEach((btn) => {
+    btn.addEventListener('mousedown', (e) => e.preventDefault());
+    btn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      btn.click();
+    }, { passive: false });
+    btn.addEventListener('click', () => {
+      activeColorTarget = btn.dataset.shadowTarget;
+      updateOverlayPreview();
+    });
+  });
+
   overlayColorSwatches.innerHTML = '';
   TEXT_COLOR_SWATCHES.forEach((hex) => {
     const dot = document.createElement('button');
@@ -592,6 +706,8 @@ function buildOverlayControls() {
       if (!editingLayer) return;
       if (activeColorTarget === 'stroke') {
         editingLayer.strokeColor = hex;
+      } else if (activeColorTarget === 'shadow') {
+        editingLayer.shadowColor = hex;
       } else {
         editingLayer.color = hex;
         if (editingLayer.boxStyle !== 'none') {
@@ -678,8 +794,8 @@ function bindEvents() {
   overlayStrokeBtn.addEventListener('mousedown', (e) => e.preventDefault());
   overlayStrokeBtn.addEventListener('click', () => {
     if (!editingLayer) return;
-    editingLayer.strokeEnabled = !editingLayer.strokeEnabled;
-    if (editingLayer.strokeEnabled) {
+    if (!editingLayer.strokeEnabled) {
+      editingLayer.strokeEnabled = true;
       if (!editingLayer.strokeStyle || editingLayer.strokeStyle === 'none') {
         editingLayer.strokeStyle = 'medium';
         editingLayer.strokeWidth = 18;
@@ -687,14 +803,47 @@ function bindEvents() {
       if (!editingLayer.strokeColor) {
         editingLayer.strokeColor = getContrastStrokeColor(editingLayer.color);
       }
+      activeToolBar = 'stroke';
+      activeColorTarget = 'stroke';
+    } else if (activeToolBar !== 'stroke') {
+      activeToolBar = 'stroke';
       activeColorTarget = 'stroke';
     } else {
+      editingLayer.strokeEnabled = false;
+      activeToolBar = null;
       activeColorTarget = 'fill';
       if (editingLayer.color === 'transparent') {
         editingLayer.color = '#ffffff';
       }
     }
     updateOverlayPreview();
+  });
+
+  overlayShadowBtn.addEventListener('mousedown', (e) => e.preventDefault());
+  overlayShadowBtn.addEventListener('click', () => {
+    if (!editingLayer) return;
+    if (!editingLayer.shadow) {
+      applyShadowPreset(editingLayer, editingLayer.shadowStyle || 'soft');
+      activeToolBar = 'shadow';
+      activeColorTarget = 'shadow';
+    } else if (activeToolBar !== 'shadow') {
+      activeToolBar = 'shadow';
+      activeColorTarget = 'shadow';
+    } else {
+      editingLayer.shadow = false;
+      activeToolBar = null;
+      activeColorTarget = 'fill';
+    }
+    updateOverlayPreview();
+  });
+
+  overlayTextInput.addEventListener('input', (e) => {
+    if (e.isComposing) return;
+    syncOverlayInputNormalization();
+  });
+
+  overlayTextInput.addEventListener('compositionend', () => {
+    syncOverlayInputNormalization();
   });
 
   overlaySizeRange.addEventListener('input', (e) => {
